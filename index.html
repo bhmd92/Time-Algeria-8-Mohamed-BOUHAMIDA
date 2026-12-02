@@ -1,1275 +1,647 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ساعة محمد بوحميدة - التقاويم الثلاثة</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
-            min-height: 100vh;
-            padding: 20px;
-            position: relative;
-            overflow-x: hidden;
-        }
-
-        /* خلفية النجوم المتحركة */
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image: 
-                radial-gradient(2px 2px at 20% 30%, white, transparent),
-                radial-gradient(2px 2px at 60% 70%, white, transparent),
-                radial-gradient(1px 1px at 50% 50%, white, transparent),
-                radial-gradient(1px 1px at 80% 10%, white, transparent),
-                radial-gradient(2px 2px at 90% 60%, white, transparent),
-                radial-gradient(1px 1px at 33% 80%, white, transparent),
-                radial-gradient(2px 2px at 15% 90%, white, transparent);
-            background-size: 200% 200%;
-            animation: starsMove 100s linear infinite;
-            z-index: 0;
-        }
-
-        @keyframes starsMove {
-            from { background-position: 0 0; }
-            to { background-position: 200% 200%; }
-        }
-
-        /* ===== شريط التنقل العلوي ===== */
-        .navbar {
-            position: sticky;
-            top: 10px;
-            background: rgba(15, 12, 41, 0.85);
-            border: 1px solid rgba(255, 215, 0, 0.3);
-            border-radius: 20px;
-            padding: 12px 15px;
-            margin-bottom: 25px;
-            backdrop-filter: blur(20px);
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
-            z-index: 100;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .nav-btn {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 12px;
-            padding: 10px 16px;
-            color: rgba(255, 255, 255, 0.85);
-            font-size: 0.9em;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-family: inherit;
-            white-space: nowrap;
-        }
-
-        .nav-btn:hover {
-            background: rgba(255, 215, 0, 0.15);
-            border-color: rgba(255, 215, 0, 0.5);
-            color: #ffd700;
-            transform: translateY(-2px);
-        }
-
-        .nav-btn.active {
-            background: linear-gradient(135deg, rgba(255, 215, 0, 0.3) 0%, rgba(255, 140, 0, 0.3) 100%);
-            border-color: rgba(255, 215, 0, 0.8);
-            color: #ffd700;
-            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
-        }
-
-        .nav-btn .nav-icon {
-            font-size: 1.1em;
-        }
-
-        /* ===== الحاوية الرئيسية ===== */
-        .container {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 30px;
-            padding: 40px;
-            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
-            max-width: 1000px;
-            width: 100%;
-            margin: 0 auto;
-            backdrop-filter: blur(20px);
-            position: relative;
-            z-index: 1;
-        }
-
-        /* ===== الصفحات ===== */
-        .page {
-            display: none;
-            animation: fadeIn 0.5s ease;
-        }
-
-        .page.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .page-header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .page-header h2 {
-            color: #ffd700;
-            font-size: 2.2em;
-            margin-bottom: 10px;
-            text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
-            font-weight: bold;
-        }
-
-        .page-header p {
-            color: rgba(255, 255, 255, 0.8);
-            font-size: 1.1em;
-        }
-
-        .page-header .divider {
-            width: 60%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, #ffd700, transparent);
-            margin: 15px auto 0;
-        }
-
-        /* ===== الساعة الرقمية ===== */
-        .digital-clock {
-            text-align: center;
-            margin-bottom: 35px;
-            padding: 35px;
-            background: linear-gradient(135deg, rgba(102, 126, 234, 0.3) 0%, rgba(118, 75, 162, 0.3) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 20px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-            position: relative;
-        }
-
-        .time {
-            font-size: 4.5em;
-            color: white;
-            font-weight: bold;
-            text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
-            letter-spacing: 5px;
-            font-family: 'Courier New', monospace;
-            animation: pulse 2s ease-in-out infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.7; }
-        }
-
-        .period {
-            font-size: 1.5em;
-            color: rgba(255, 255, 255, 0.9);
-            margin-top: 10px;
-        }
-
-        .live-counter {
-            position: absolute;
-            bottom: 15px;
-            left: 20px;
-            background: linear-gradient(135deg, rgba(0, 0, 0, 0.4) 0%, rgba(20, 20, 40, 0.5) 100%);
-            border: 1px solid rgba(79, 172, 254, 0.4);
-            border-radius: 12px;
-            padding: 10px 18px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            backdrop-filter: blur(10px);
-            box-shadow: 0 0 20px rgba(79, 172, 254, 0.2), inset 0 0 10px rgba(79, 172, 254, 0.1);
-            animation: counterGlow 3s ease-in-out infinite;
-        }
-
-        @keyframes counterGlow {
-            0%, 100% {
-                box-shadow: 0 0 20px rgba(79, 172, 254, 0.2), inset 0 0 10px rgba(79, 172, 254, 0.1);
-                border-color: rgba(79, 172, 254, 0.4);
-            }
-            50% {
-                box-shadow: 0 0 30px rgba(79, 172, 254, 0.4), inset 0 0 15px rgba(79, 172, 254, 0.2);
-                border-color: rgba(79, 172, 254, 0.7);
-            }
-        }
-
-        .live-counter-label {
-            font-size: 0.75em;
-            color: rgba(255, 255, 255, 0.7);
-            letter-spacing: 1px;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .live-counter-label .dot {
-            width: 6px;
-            height: 6px;
-            background: #ff4444;
-            border-radius: 50%;
-            animation: blink 1s ease-in-out infinite;
-            box-shadow: 0 0 8px #ff4444;
-        }
-
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.3; }
-        }
-
-        .live-counter-value {
-            font-family: 'Courier New', monospace;
-            font-size: 1.4em;
-            font-weight: bold;
-            color: #4facfe;
-            text-shadow: 0 0 15px rgba(79, 172, 254, 0.8);
-            letter-spacing: 1px;
-            direction: ltr;
-        }
-
-        .live-counter-unit {
-            font-size: 0.7em;
-            color: rgba(255, 215, 0, 0.9);
-            font-weight: normal;
-            letter-spacing: 0.5px;
-        }
-
-        /* ===== بطاقات التقاويم ===== */
-        .calendars {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-
-        .calendar-wrapper {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .calendar-card {
-            width: 100%;
-            padding: 25px;
-            border-radius: 15px;
-            text-align: center;
-            transition: all 0.5s ease;
-            cursor: pointer;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: white;
-        }
-
-        .calendar-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
-        }
-
-        .calendar-card.hidden {
-            opacity: 0;
-            transform: scale(0.8);
-            pointer-events: none;
-            max-height: 0;
-            padding: 0;
-            margin: 0;
-            overflow: hidden;
-            border: none;
-        }
-
-        .calendar-card.gregorian { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-        .calendar-card.hijri { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
-        .calendar-card.past { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
-
-        .calendar-icon { font-size: 3em; margin-bottom: 15px; }
-        .calendar-title { font-size: 1.3em; font-weight: bold; margin-bottom: 15px; opacity: 0.95; }
-        .calendar-date { font-size: 1.1em; line-height: 1.6; }
-        .calendar-day { font-size: 1.5em; font-weight: bold; margin-top: 10px; }
-
-        .hijri-toggle-btn {
-            width: 100%;
-            background: linear-gradient(135deg, rgba(240, 147, 251, 0.2) 0%, rgba(245, 87, 108, 0.2) 100%);
-            border: 2px solid rgba(240, 147, 251, 0.4);
-            border-radius: 12px;
-            padding: 12px 20px;
-            color: white;
-            font-size: 0.95em;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            backdrop-filter: blur(10px);
-            font-family: inherit;
-            box-shadow: 0 4px 15px rgba(240, 147, 251, 0.15);
-        }
-
-        .hijri-toggle-btn:hover {
-            background: linear-gradient(135deg, rgba(240, 147, 251, 0.35) 0%, rgba(245, 87, 108, 0.35) 100%);
-            border-color: rgba(240, 147, 251, 0.7);
-            transform: translateY(-3px);
-        }
-
-        .hijri-toggle-btn.active {
-            background: linear-gradient(135deg, rgba(240, 147, 251, 0.35) 0%, rgba(245, 87, 108, 0.35) 100%);
-            border-color: rgba(245, 87, 108, 0.7);
-            box-shadow: 0 0 25px rgba(245, 87, 108, 0.4);
-        }
-
-        /* ===== صفحة المقدمة ===== */
-        .intro-section {
-            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 20px;
-            padding: 35px;
-            text-align: center;
-            color: white;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .intro-section::before { content: '✨'; position: absolute; top: 10px; right: 20px; font-size: 2em; opacity: 0.3; animation: twinkle 3s ease-in-out infinite; }
-        .intro-section::after { content: '🌌'; position: absolute; bottom: 10px; left: 20px; font-size: 2em; opacity: 0.3; animation: twinkle 3s ease-in-out infinite 1.5s; }
-
-        @keyframes twinkle {
-            0%, 100% { opacity: 0.3; transform: scale(1); }
-            50% { opacity: 0.7; transform: scale(1.2); }
-        }
-
-        .intro-title { font-size: 1.8em; color: #ffd700; margin-bottom: 20px; text-shadow: 0 0 20px rgba(255, 215, 0, 0.5); font-weight: bold; }
-        .intro-text { font-size: 1.1em; line-height: 1.9; color: rgba(255, 255, 255, 0.95); margin-bottom: 15px; text-align: justify; }
-        .intro-signature { margin-top: 20px; padding-top: 15px; border-top: 1px solid rgba(255, 255, 255, 0.2); font-style: italic; color: #ffd700; font-size: 1em; }
-
-        /* ===== صفحة محول الزمن ===== */
-        .converter-section {
-            background: linear-gradient(135deg, rgba(79, 172, 254, 0.15) 0%, rgba(0, 242, 254, 0.15) 100%);
-            border: 1px solid rgba(79, 172, 254, 0.3);
-            border-radius: 20px;
-            padding: 35px;
-            color: white;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .converter-section::before { content: '🔄'; position: absolute; top: 15px; right: 25px; font-size: 2.2em; opacity: 0.4; animation: rotate 6s linear infinite; }
-        .converter-section::after { content: '⏳'; position: absolute; bottom: 15px; left: 25px; font-size: 2.2em; opacity: 0.4; animation: floatAnim 4s ease-in-out infinite; }
-
-        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        @keyframes floatAnim { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-10px) rotate(10deg); } }
-
-        .converter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-top: 20px; }
-        .converter-box { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 15px; padding: 25px; transition: all 0.3s ease; }
-        .converter-box:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(79, 172, 254, 0.4); transform: translateY(-5px); }
-        .converter-box-title { font-size: 1.2em; color: #4facfe; margin-bottom: 15px; font-weight: bold; text-align: center; }
-        
-        .converter-input {
-            width: 100%; padding: 12px 15px; font-size: 1em; border: 2px solid rgba(79, 172, 254, 0.3);
-            border-radius: 10px; background: rgba(255, 255, 255, 0.1); color: white; outline: none;
-            transition: all 0.3s ease; font-family: inherit;
-        }
-        .converter-input:focus { border-color: #4facfe; background: rgba(255, 255, 255, 0.15); box-shadow: 0 0 15px rgba(79, 172, 254, 0.3); }
-        .converter-input::placeholder { color: rgba(255, 255, 255, 0.5); }
-
-        .converter-result {
-            margin-top: 15px; padding: 15px; background: linear-gradient(135deg, rgba(79, 172, 254, 0.2) 0%, rgba(0, 242, 254, 0.2) 100%);
-            border-radius: 10px; text-align: center; font-size: 1.1em; color: white; min-height: 50px;
-            display: flex; align-items: center; justify-content: center; border: 1px solid rgba(79, 172, 254, 0.2); transition: all 0.3s ease;
-        }
-        .converter-result.active { border-color: #4facfe; box-shadow: 0 0 20px rgba(79, 172, 254, 0.3); }
-        .converter-result .value { font-weight: bold; color: #4facfe; font-size: 1.3em; text-shadow: 0 0 10px rgba(79, 172, 254, 0.5); }
-        .converter-result.error { background: linear-gradient(135deg, rgba(255, 87, 87, 0.2) 0%, rgba(245, 87, 108, 0.2) 100%); border-color: rgba(255, 87, 87, 0.4); color: #ff6b6b; }
-
-        .converter-note { margin-top: 20px; padding: 18px; background: rgba(255, 215, 0, 0.1); border: 1px solid rgba(255, 215, 0, 0.25); border-radius: 12px; text-align: center; color: rgba(255, 255, 255, 0.9); font-size: 0.98em; line-height: 1.9; }
-        .converter-note .info-line { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed rgba(255, 215, 0, 0.2); }
-        .converter-note .info-line:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
-        .converter-note strong { color: #ffd700; }
-        .converter-note .warning { color: #ffb3b3; }
-        .converter-note .warning strong { color: #ff6b6b; }
-
-        /* ===== صفحة النظرية ===== */
-        .theory-section {
-            background: linear-gradient(135deg, rgba(255, 215, 0, 0.15) 0%, rgba(255, 87, 108, 0.15) 100%);
-            border: 1px solid rgba(255, 215, 0, 0.3);
-            border-radius: 20px;
-            padding: 35px;
-            text-align: center;
-            color: white;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 10px 40px rgba(255, 215, 0, 0.1);
-        }
-        .theory-section::before { content: '🔬'; position: absolute; top: 15px; right: 25px; font-size: 2.2em; opacity: 0.4; animation: floatAnim 4s ease-in-out infinite; }
-        .theory-section::after { content: '🌍'; position: absolute; bottom: 15px; left: 25px; font-size: 2.2em; opacity: 0.4; animation: floatAnim 4s ease-in-out infinite 2s; }
-
-        .theory-text { font-size: 1.05em; line-height: 2; color: rgba(255, 255, 255, 0.95); text-align: justify; margin: 0 auto; max-width: 850px; padding: 0 20px; margin-bottom: 15px; }
-        
-        .theory-highlight { background: rgba(255, 215, 0, 0.1); border: 1px solid rgba(255, 215, 0, 0.3); border-radius: 12px; padding: 20px; margin: 20px auto; max-width: 850px; text-align: center; }
-        .theory-highlight .highlight-title { color: #ffd700; font-size: 1.2em; font-weight: bold; margin-bottom: 15px; }
-        .theory-highlight .highlight-content { font-size: 1.1em; line-height: 1.8; color: rgba(255, 255, 255, 0.95); }
-        .theory-highlight .highlight-value { color: #4facfe; font-weight: bold; font-size: 1.3em; text-shadow: 0 0 10px rgba(79, 172, 254, 0.5); margin: 10px 0; direction: ltr; }
-
-        .theory-signature { margin-top: 25px; padding-top: 20px; border-top: 1px solid rgba(255, 215, 0, 0.3); font-size: 1.1em; font-weight: bold; color: #ffd700; letter-spacing: 1px; text-shadow: 0 0 10px rgba(255, 215, 0, 0.3); }
-        .theory-signature .location { display: block; margin-top: 8px; font-size: 0.95em; color: rgba(255, 215, 0, 0.85); font-weight: normal; }
-
-        /* ===== صفحة النتائج ===== */
-        .results-section {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(59, 130, 246, 0.15) 100%);
-            border: 1px solid rgba(16, 185, 129, 0.3);
-            border-radius: 20px;
-            padding: 35px;
-            text-align: center;
-            color: white;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 10px 40px rgba(16, 185, 129, 0.1);
-        }
-        .results-section::before { content: '🚂'; position: absolute; top: 15px; right: 25px; font-size: 2.2em; opacity: 0.4; animation: trainMove 8s linear infinite; }
-        .results-section::after { content: '🏔️'; position: absolute; bottom: 15px; left: 25px; font-size: 2.2em; opacity: 0.4; animation: floatAnim 4s ease-in-out infinite; }
-
-        @keyframes trainMove { 0% { transform: translateX(0); } 50% { transform: translateX(-10px); } 100% { transform: translateX(0); } }
-
-        .results-block { background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 12px; padding: 20px; margin: 20px auto; max-width: 850px; text-align: center; }
-        .results-block .block-icon { font-size: 2.5em; margin-bottom: 10px; display: block; }
-        .results-block .block-title { color: #10b981; font-size: 1.2em; font-weight: bold; margin-bottom: 10px; text-shadow: 0 0 10px rgba(16, 185, 129, 0.3); }
-        .results-block .block-content { font-size: 1.05em; line-height: 1.9; color: rgba(255, 255, 255, 0.95); }
-        .results-block .speed-value { display: inline-block; background: linear-gradient(135deg, rgba(255, 215, 0, 0.2) 0%, rgba(255, 140, 0, 0.2) 100%); border: 1px solid rgba(255, 215, 0, 0.4); border-radius: 8px; padding: 5px 15px; color: #ffd700; font-weight: bold; font-size: 1.2em; margin: 10px 0; direction: ltr; text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
-        .results-block .quote { font-style: italic; color: #ffd700; font-size: 1.1em; margin: 15px 0; padding: 10px; border-right: 3px solid #ffd700; text-align: right; background: rgba(255, 215, 0, 0.05); border-radius: 5px; }
-
-        .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 25px; max-width: 850px; margin-left: auto; margin-right: auto; }
-        .results-card { background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(59, 130, 246, 0.15) 100%); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 15px; padding: 25px; text-align: center; transition: all 0.3s ease; }
-        .results-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.5); }
-        .results-card .card-icon { font-size: 3em; margin-bottom: 15px; display: block; }
-        .results-card .card-title { color: #10b981; font-size: 1.2em; font-weight: bold; margin-bottom: 12px; }
-        .results-card .card-content { font-size: 1em; line-height: 1.8; color: rgba(255, 255, 255, 0.9); }
-
-        /* ===== صفحة روابط الباحث ===== */
-        .links-section {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(139, 92, 246, 0.15) 100%);
-            border: 1px solid rgba(59, 130, 246, 0.3);
-            border-radius: 20px;
-            padding: 35px;
-            text-align: center;
-            color: white;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 10px 40px rgba(59, 130, 246, 0.1);
-        }
-
-        .links-section::before { content: '🔗'; position: absolute; top: 15px; right: 25px; font-size: 2.2em; opacity: 0.4; animation: floatAnim 4s ease-in-out infinite; }
-        .links-section::after { content: '🌐'; position: absolute; bottom: 15px; left: 25px; font-size: 2.2em; opacity: 0.4; animation: floatAnim 4s ease-in-out infinite 2s; }
-
-        .links-intro {
-            font-size: 1.3em;
-            color: #ffd700;
-            margin-bottom: 25px;
-            font-weight: bold;
-            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
-        }
-
-        .links-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 15px;
-            max-width: 900px;
-            margin: 0 auto;
-        }
-
-        .link-card {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 12px;
-            padding: 15px 20px;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            color: white;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            word-break: break-all;
-        }
-
-        .link-card:hover {
-            background: rgba(59, 130, 246, 0.2);
-            border-color: rgba(59, 130, 246, 0.6);
-            transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.25);
-        }
-
-        .link-card .link-icon {
-            font-size: 1.5em;
-            flex-shrink: 0;
-        }
-
-        .link-card .link-text {
-            font-size: 0.9em;
-            color: rgba(255, 255, 255, 0.9);
-            direction: ltr;
-            text-align: left;
-            line-height: 1.4;
-        }
-
-        /* ===== صفحة الباحث ===== */
-        .researcher-section {
-            background: linear-gradient(135deg, rgba(139, 92, 246, 0.18) 0%, rgba(236, 72, 153, 0.18) 100%);
-            border: 1px solid rgba(255, 215, 0, 0.3);
-            border-radius: 20px;
-            padding: 40px 35px;
-            text-align: center;
-            color: white;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 15px 50px rgba(139, 92, 246, 0.15);
-        }
-        .researcher-section::before { content: '🎓'; position: absolute; top: 15px; right: 25px; font-size: 2.2em; opacity: 0.4; animation: floatAnim 4s ease-in-out infinite; }
-        .researcher-section::after { content: '📚'; position: absolute; bottom: 15px; left: 25px; font-size: 2.2em; opacity: 0.4; animation: floatAnim 4s ease-in-out infinite 2s; }
-
-        .researcher-profile { max-width: 700px; margin: 0 auto; }
-        .researcher-subtitle { font-size: 1.1em; color: rgba(255, 215, 0, 0.85); margin-bottom: 20px; font-style: italic; letter-spacing: 0.5px; }
-        
-        .researcher-avatar {
-            width: 120px; height: 120px; margin: 0 auto 20px;
-            background: linear-gradient(135deg, rgba(255, 215, 0, 0.3) 0%, rgba(236, 72, 153, 0.3) 100%);
-            border: 3px solid rgba(255, 215, 0, 0.6); border-radius: 50%;
-            display: flex; align-items: center; justify-content: center; font-size: 3.5em;
-            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3), inset 0 0 20px rgba(255, 215, 0, 0.1);
-            animation: avatarGlow 3s ease-in-out infinite;
-        }
-
-        @keyframes avatarGlow {
-            0%, 100% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.3), inset 0 0 20px rgba(255, 215, 0, 0.1); border-color: rgba(255, 215, 0, 0.6); }
-            50% { box-shadow: 0 0 50px rgba(255, 215, 0, 0.5), inset 0 0 30px rgba(255, 215, 0, 0.2); border-color: rgba(255, 215, 0, 0.9); }
-        }
-
-        .researcher-name-ar { font-size: 2em; color: white; font-weight: bold; margin-bottom: 8px; text-shadow: 0 0 15px rgba(255, 255, 255, 0.3); }
-        .researcher-name-en { font-size: 1.1em; color: rgba(255, 215, 0, 0.9); margin-bottom: 25px; font-style: italic; letter-spacing: 1px; direction: ltr; display: inline-block; }
-
-        .researcher-info-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 215, 0, 0.25); border-radius: 15px; padding: 25px; margin: 20px 0; text-align: center; }
-        .researcher-info-card .info-title { color: #ffd700; font-size: 1.15em; font-weight: bold; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px dashed rgba(255, 215, 0, 0.3); }
-        .researcher-info-card .info-text { font-size: 1.05em; line-height: 1.9; color: rgba(255, 255, 255, 0.95); }
-
-        .researcher-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 25px; }
-        .researcher-detail-item { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 12px; padding: 18px 15px; text-align: center; transition: all 0.3s ease; }
-        .researcher-detail-item:hover { transform: translateY(-5px); background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 215, 0, 0.4); box-shadow: 0 10px 25px rgba(255, 215, 0, 0.15); }
-        .researcher-detail-item .detail-icon { font-size: 2em; display: block; margin-bottom: 10px; }
-        .researcher-detail-item .detail-label { font-size: 0.85em; color: rgba(255, 215, 0, 0.8); margin-bottom: 5px; letter-spacing: 0.5px; }
-        .researcher-detail-item .detail-value { font-size: 1em; color: white; font-weight: bold; line-height: 1.5; }
-
-        /* ===== أزرار التنقل السفلية ===== */
-        .page-navigation {
-            display: flex; justify-content: space-between; align-items: center; margin-top: 30px;
-            padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.15); gap: 10px;
-        }
-        .nav-arrow-btn {
-            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2) 0%, rgba(255, 140, 0, 0.2) 100%);
-            border: 2px solid rgba(255, 215, 0, 0.4); border-radius: 12px; padding: 12px 22px;
-            color: #ffd700; font-size: 1em; font-weight: bold; cursor: pointer; transition: all 0.3s ease;
-            display: flex; align-items: center; gap: 8px; font-family: inherit;
-        }
-        .nav-arrow-btn:hover:not(:disabled) {
-            background: linear-gradient(135deg, rgba(255, 215, 0, 0.35) 0%, rgba(255, 140, 0, 0.35) 100%);
-            border-color: rgba(255, 215, 0, 0.7); transform: translateY(-3px); box-shadow: 0 8px 25px rgba(255, 215, 0, 0.3);
-        }
-        .nav-arrow-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-
-        .page-indicator {
-            color: rgba(255, 255, 255, 0.7); font-size: 0.95em; text-align: center; padding: 8px 15px;
-            background: rgba(255, 255, 255, 0.05); border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        .page-indicator strong { color: #ffd700; }
-
-        /* ===== التذييل ===== */
-        .footer { text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.2); color: rgba(255, 255, 255, 0.7); font-size: 0.9em; }
-
-        /* ===== التجاوب ===== */
-        @media (max-width: 768px) {
-            .container { padding: 20px; }
-            .navbar { padding: 10px; gap: 5px; }
-            .nav-btn { padding: 8px 12px; font-size: 0.8em; }
-            .page-header h2 { font-size: 1.6em; }
-            .time { font-size: 2.5em; }
-            .calendars, .converter-grid, .results-grid, .links-grid { grid-template-columns: 1fr; }
-            .live-counter { position: relative; bottom: auto; left: auto; margin: 20px auto 0; width: fit-content; }
-            .live-counter-value { font-size: 1.2em; }
-            .researcher-name-ar { font-size: 1.5em; }
-            .researcher-avatar { width: 100px; height: 100px; font-size: 3em; }
-            .page-navigation { flex-direction: column; }
-            .nav-arrow-btn { width: 100%; justify-content: center; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ساعة استدارة الزمان — محمد بوحميدة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--gold:#d4af37;--gold-soft:#e8c874;--pearl:#f2efe6;--violet:#8a5cf6;--blue:#3b82f6;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:20px;background:radial-gradient(circle at 50% 30%, #1a1a22 0%, #0d0d10 70%);
+    font-family:'Cairo',sans-serif;color:var(--pearl);padding:24px;
+  }
+
+  /* ==================== النص التقديمي ==================== */
+  .intro-banner{
+    max-width:min(92vw,900px);padding:20px 26px;border-radius:16px;
+    background:linear-gradient(160deg, rgba(23,23,29,.92), rgba(10,10,13,.92));
+    border:1px solid rgba(212,175,55,.3);
+    box-shadow:0 12px 36px rgba(0,0,0,.6), inset 0 0 30px rgba(0,0,0,.4);
+    text-align:center;position:relative;
+  }
+  .intro-banner::before{
+    content:"";position:absolute;inset:0;border-radius:16px;
+    background:radial-gradient(circle at 50% 0%, rgba(212,175,55,.08), transparent 60%);
+    pointer-events:none;
+  }
+  .intro-main{
+    font-family:'Cairo',sans-serif;font-size:13.5px;font-weight:400;line-height:1.9;
+    color:rgba(242,239,230,.92);margin-bottom:12px;
+  }
+  .intro-sub{
+    font-family:'Cairo',sans-serif;font-size:12.5px;line-height:1.9;
+    color:rgba(232,200,116,.88);margin-bottom:12px;
+  }
+  .intro-credit{
+    font-family:'Amiri',serif;font-size:13px;font-weight:700;
+    color:var(--gold);letter-spacing:.5px;
+    text-shadow:0 0 8px rgba(212,175,55,.4);
+    padding-top:10px;border-top:1px solid rgba(212,175,55,.25);
+  }
+
+  /* ==================== عدّاد الزوار ==================== */
+  .visitor-banner{
+    max-width:min(92vw,900px);margin-top:8px;padding:16px 24px;border-radius:16px;
+    background:linear-gradient(160deg, rgba(23,23,29,.92), rgba(10,10,13,.92));
+    border:1px solid rgba(212,175,55,.3);
+    box-shadow:0 12px 36px rgba(0,0,0,.6), inset 0 0 30px rgba(0,0,0,.4);
+    text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;
+  }
+  .visitor-label{font-family:'Cairo',sans-serif;font-size:11.5px;color:rgba(242,239,230,.7);letter-spacing:.5px;}
+  .visitor-count{font-family:'Cairo',sans-serif;font-size:32px;font-weight:700;color:var(--gold);
+    text-shadow:0 0 14px rgba(212,175,55,.55), 0 0 28px rgba(212,175,55,.25);
+    direction:ltr;font-variant-numeric:tabular-nums;letter-spacing:2px;}
+  .visitor-sub{font-family:'Amiri',serif;font-size:11px;color:rgba(232,200,116,.75);}
+
+  /* ==================== رؤية ونظرية الباحث ==================== */
+  .vision-banner{
+    max-width:min(92vw,900px);margin-top:8px;padding:22px 28px;border-radius:16px;
+    background:linear-gradient(160deg, rgba(23,23,29,.92), rgba(10,10,13,.92));
+    border:1px solid rgba(138,92,246,.35);
+    box-shadow:0 12px 36px rgba(0,0,0,.6), inset 0 0 30px rgba(0,0,0,.4);
+    text-align:center;position:relative;
+  }
+  .vision-banner::before{
+    content:"";position:absolute;inset:0;border-radius:16px;
+    background:radial-gradient(circle at 50% 0%, rgba(138,92,246,.1), transparent 60%);
+    pointer-events:none;
+  }
+  .vision-title{
+    font-family:'Amiri',serif;font-size:17px;font-weight:700;color:var(--violet);
+    margin-bottom:14px;text-shadow:0 0 8px rgba(138,92,246,.45);
+    padding-bottom:10px;border-bottom:1px solid rgba(138,92,246,.25);
+  }
+  .vision-text{
+    font-family:'Cairo',sans-serif;font-size:12.5px;line-height:2;
+    color:rgba(242,239,230,.9);text-align:justify;margin-bottom:16px;
+  }
+  .vision-credit{
+    font-family:'Amiri',serif;font-size:13px;font-weight:700;color:var(--gold);
+    letter-spacing:.5px;text-shadow:0 0 8px rgba(212,175,55,.4);
+    padding-top:12px;border-top:1px solid rgba(212,175,55,.25);
+  }
+
+  /* ==================== شريط الأزرار ==================== */
+  .controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+    padding:12px 16px;border-radius:14px;
+    background:linear-gradient(160deg, rgba(23,23,29,.9), rgba(10,10,13,.9));
+    border:1px solid rgba(212,175,55,.3);box-shadow:0 10px 30px rgba(0,0,0,.6);max-width:900px;}
+  .ctrl-btn{display:flex;align-items:center;gap:6px;
+    background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.35);
+    color:var(--gold-soft);font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;
+    padding:8px 14px;border-radius:10px;cursor:pointer;transition:all .2s ease;}
+  .ctrl-btn:hover{background:rgba(212,175,55,.18);transform:translateY(-1px);
+    box-shadow:0 4px 14px rgba(212,175,55,.25);}
+  .ctrl-btn.off{background:rgba(120,120,130,.08);border-color:rgba(120,120,130,.3);
+    color:rgba(242,239,230,.35);}
+  .ctrl-btn .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);
+    box-shadow:0 0 6px var(--gold);transition:all .2s;}
+  .ctrl-btn.off .dot{background:#555;box-shadow:none;}
+
+  .display-row{display:flex;align-items:flex-start;justify-content:center;gap:24px;flex-wrap:wrap;}
+
+  /* ==================== الساعة التناظرية ==================== */
+  .clock-wrap{position:relative;width:min(80vw,480px);aspect-ratio:1/1;border-radius:50%;
+    background:radial-gradient(circle at 50% 35%, #17171d 0%, #0a0a0d 80%);
+    box-shadow:0 0 0 3px var(--gold),0 0 0 10px #14141a,0 0 0 13px rgba(212,175,55,.35),
+      0 30px 80px rgba(0,0,0,.8),inset 0 0 60px rgba(0,0,0,.9);
+    display:flex;align-items:center;justify-content:center;padding:4%;flex:0 0 auto;}
+  .clock-wrap.hidden{display:none;}
+  .clock-wrap::before{content:"";position:absolute;inset:-25%;border-radius:50%;
+    background:radial-gradient(circle,rgba(212,175,55,.12),transparent 60%);
+    z-index:-1;animation:pulse 6s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+  svg{width:100%;height:100%;overflow:visible}
+  .tick{stroke:var(--gold-soft);stroke-width:1.2;opacity:.55}
+  .tick-major{stroke:var(--gold);stroke-width:2.4;opacity:1}
+  .hour-num{font-family:'Cairo',sans-serif;font-size:20px;font-weight:700;fill:var(--gold);
+    text-anchor:middle;dominant-baseline:central;filter:drop-shadow(0 0 4px rgba(212,175,55,.5));}
+  .ring-month{fill:none;stroke:rgba(212,175,55,.35);stroke-width:1.5}
+  .ring-hijri{fill:none;stroke:rgba(242,239,230,.28);stroke-width:3}
+  .ring-travel-bg{fill:none;stroke:rgba(138,92,246,.2);stroke-width:5}
+  .ring-travel-fg{fill:none;stroke:url(#travelGrad);stroke-width:5;stroke-linecap:round;
+    transform:rotate(-90deg);transform-origin:center;filter:drop-shadow(0 0 6px rgba(138,92,246,.7));}
+  .marker-month{fill:var(--gold);filter:drop-shadow(0 0 4px var(--gold))}
+  .marker-hijri{fill:var(--pearl);filter:drop-shadow(0 0 5px #fff)}
+  .hand{stroke-linecap:round;transform-origin:center}
+  .hand-hour{stroke:var(--gold);stroke-width:6}
+  .hand-min{stroke:var(--pearl);stroke-width:4}
+  .hand-sec{stroke:#e05a5a;stroke-width:2}
+  .center-dot{fill:var(--gold)}
+  .txt-soft{fill:rgba(242,239,230,.75)}
+  .txt-gold{fill:var(--gold)}
+  .txt-hijri{font-family:'Amiri',serif;fill:var(--pearl);font-weight:700}
+  .txt-travel{fill:var(--violet);font-weight:700}
+  .name-title{font-family:'Amiri',serif;font-weight:700;fill:var(--gold);text-anchor:middle;
+    filter:drop-shadow(0 0 6px rgba(212,175,55,.55));}
+  .name-sub{font-family:'Cairo',sans-serif;fill:rgba(242,239,230,.9);text-anchor:middle;}
+  .birth-line{font-family:'Cairo',sans-serif;fill:rgba(232,200,116,.95);text-anchor:middle;}
+  .screen-group{opacity:0;transition:opacity .7s ease;}
+  #screenDate{animation:showDate 14s infinite;}
+  #screenBio {animation:showBio  14s infinite;}
+  @keyframes showDate{0%{opacity:1}35.7%{opacity:1}42.9%{opacity:0}100%{opacity:0}}
+  @keyframes showBio {0%{opacity:0}50%{opacity:0}57.1%{opacity:1}92.9%{opacity:1}100%{opacity:0}}
+  .hijri-hidden #hijriDate,
+  .hijri-hidden #hijriMarker,
+  .hijri-hidden .ring-hijri { display:none; }
+
+  /* ==================== الساعة الإلكترونية ==================== */
+  .digital{width:min(90vw,340px);
+    background:linear-gradient(160deg, rgba(23,23,29,.97), rgba(10,10,13,.97));
+    border:1px solid rgba(212,175,55,.4);border-radius:20px;padding:22px 20px 20px;
+    box-shadow:0 20px 60px rgba(0,0,0,.75), inset 0 0 40px rgba(0,0,0,.7);
+    flex:0 0 auto;display:flex;flex-direction:column;gap:14px;}
+  .digital.hidden{display:none;}
+  .dig-time{font-family:'Cairo',sans-serif;font-size:44px;font-weight:700;color:var(--gold);
+    text-align:center;letter-spacing:3px;
+    text-shadow:0 0 14px rgba(212,175,55,.55), 0 0 30px rgba(212,175,55,.25);
+    direction:ltr;line-height:1;}
+  .dig-time .sec{font-size:26px;color:var(--gold-soft);opacity:.85;}
+  .dig-time .ampm{font-size:16px;color:var(--pearl);opacity:.7;margin-inline-start:6px;}
+  .dig-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.45),transparent);}
+  .dig-row{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:10px;
+    background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.18);}
+  .dig-row .lbl{font-size:9.5px;color:rgba(242,239,230,.5);letter-spacing:.5px;}
+  .dig-row .val{font-size:14px;font-weight:700;color:var(--pearl);}
+  .dig-row.gold .val{color:var(--gold-soft);}
+  .dig-row.hijri .val{font-family:'Amiri',serif;font-size:15px;}
+  .dig-travel{padding:12px 14px;border-radius:12px;
+    background:rgba(138,92,246,.12);border:1px solid rgba(138,92,246,.35);text-align:center;}
+  .dig-travel .lbl{font-size:10px;color:rgba(242,239,230,.6);margin-bottom:4px;}
+  .dig-travel .val{font-size:19px;font-weight:700;color:var(--violet);
+    text-shadow:0 0 10px rgba(138,92,246,.5);direction:ltr;}
+  .dig-travel .sub{font-size:10px;color:rgba(242,239,230,.45);margin-top:3px;}
+  .hijri-hidden #digHijriRow{display:none;}
+
+  /* العدّاد اللحظي */
+  .dig-live{padding:12px 14px;border-radius:12px;text-align:center;
+    background:rgba(138,92,246,.12);border:1px solid rgba(138,92,246,.35);}
+  .dig-live .lbl{font-size:10px;color:rgba(242,239,230,.6);margin-bottom:4px;}
+  .dig-live .val{font-family:'Cairo',sans-serif;font-size:24px;font-weight:700;
+    color:var(--violet);text-shadow:0 0 12px rgba(138,92,246,.55);
+    direction:ltr;letter-spacing:1px;font-variant-numeric:tabular-nums;}
+  .dig-live .sub{font-size:10px;color:rgba(242,239,230,.5);margin-top:3px;}
+
+  /* ==================== المحوّل ==================== */
+  .converter{width:min(90vw,340px);
+    background:linear-gradient(160deg, rgba(23,23,29,.95), rgba(10,10,13,.95));
+    border:1px solid rgba(212,175,55,.35);border-radius:18px;padding:22px 20px;
+    box-shadow:0 20px 60px rgba(0,0,0,.7), inset 0 0 40px rgba(0,0,0,.6);flex:0 0 auto;}
+  .converter h2{font-family:'Amiri',serif;font-size:19px;color:var(--gold);text-align:center;
+    margin-bottom:4px;font-weight:700;text-shadow:0 0 8px rgba(212,175,55,.4);}
+  .conv-formula{text-align:center;font-size:12px;font-weight:700;color:var(--gold-soft);
+    margin:8px 0 12px;padding:7px 10px;border-radius:8px;
+    background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.25);
+    text-shadow:0 0 6px rgba(212,175,55,.35);}
+  .converter .sub{text-align:center;font-size:10.5px;color:rgba(242,239,230,.55);
+    margin-bottom:18px;line-height:1.5;}
+  .conv-block{margin-bottom:16px;}
+  .conv-block label{display:block;font-size:11.5px;color:rgba(242,239,230,.8);margin-bottom:6px;}
+  .conv-row input{width:100%;background:rgba(0,0,0,.5);border:1px solid rgba(212,175,55,.3);
+    border-radius:10px;padding:10px 12px;color:var(--pearl);font-family:'Cairo',sans-serif;
+    font-size:13px;outline:none;transition:border-color .2s;}
+  .conv-row input:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(212,175,55,.15);}
+  .conv-result{margin-top:8px;padding:12px 14px;border-radius:10px;
+    background:rgba(138,92,246,.1);border:1px solid rgba(138,92,246,.3);
+    font-size:13px;color:var(--pearl);line-height:1.8;min-height:48px;
+    display:flex;flex-direction:column;justify-content:center;}
+  .conv-result .big{font-size:15px;color:var(--violet);font-weight:700;
+    text-shadow:0 0 8px rgba(138,92,246,.4);line-height:1.7;}
+  .conv-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.4),transparent);
+    margin:4px 0 16px;}
+  .conv-note{font-size:9.5px;color:rgba(242,239,230,.4);text-align:center;margin-top:14px;line-height:1.6;}
+  .error-msg{color:#e05a5a;font-weight:700;font-size:12.5px;line-height:1.6;}
+  @media (max-width: 1180px){ .display-row{flex-direction:column;align-items:center;gap:22px;} }
+</style>
 </head>
 <body>
-    <!-- شريط التنقل العلوي -->
-    <nav class="navbar">
-        <button class="nav-btn active" data-page="home">
-            <span class="nav-icon">🏠</span>
-            <span>الرئيسية</span>
-        </button>
-        <button class="nav-btn" data-page="intro">
-            <span class="nav-icon">🌌</span>
-            <span>المقدمة</span>
-        </button>
-        <button class="nav-btn" data-page="converter">
-            <span class="nav-icon">🔄</span>
-            <span>المحول</span>
-        </button>
-        <button class="nav-btn" data-page="theory">
-            <span class="nav-icon">🔬</span>
-            <span>النظرية</span>
-        </button>
-        <button class="nav-btn" data-page="results">
-            <span class="nav-icon">🌿</span>
-            <span>النتائج</span>
-        </button>
-        <button class="nav-btn" data-page="links">
-            <span class="nav-icon">🔗</span>
-            <span>روابط الباحث</span>
-        </button>
-        <button class="nav-btn" data-page="researcher">
-            <span class="nav-icon">🎓</span>
-            <span>الباحث</span>
-        </button>
-    </nav>
 
-    <div class="container">
-        <!-- ========== الصفحة 1: الرئيسية ========== -->
-        <div class="page active" id="page-home">
-            <div class="page-header">
-                <h2>⏰ ساعة محمد بوحميدة</h2>
-                <p>التقاويم الثلاثة: الميلادي، الهجري، والسفر إلى الماضي</p>
-                <div class="divider"></div>
-            </div>
+<!-- ==================== النص التقديمي ==================== -->
+<div class="intro-banner">
+  <p class="intro-main">
+    الكون في رحلة عودة إلى الماضي، كل يومٍ يمرّ انطلاقا من 10 ماي 2010 يُعيد الأرض ألف عامٍ إلى الماضي.
+    تابع الرحلة لحظة بلحظة، وحوّل أيّ تاريخ إلى سنوات في الماضي.
+  </p>
+  <p class="intro-sub">
+    نحن نعيش اليوم مناخا شبيها بالذي كانت عليه الأرض قبل 6 مليون سنة، ترقبوا معي في قادم الأيام
+    تحسن جهاز مناعة جسم الإنسان (تحفيزه و تنشيطه و تقويته) نتيجة هذا السفر إلى الماضي (استدارة الزمان).
+  </p>
+  <p class="intro-credit">صممت هذه الساعة يوم 24 نوفمبر 2026.</p>
+</div>
 
-            <div class="digital-clock">
-                <div class="time" id="time">00:00:00</div>
-                <div class="period" id="period">صباحاً</div>
-                
-                <div class="live-counter">
-                    <div class="live-counter-label">
-                        <span class="dot"></span>
-                        <span>عداد لحظي</span>
-                    </div>
-                    <div class="live-counter-value" id="liveCounter">0.00000000</div>
-                    <div class="live-counter-unit">مليون سنة في الماضي</div>
-                </div>
-            </div>
+<!-- ==================== شريط الأزرار ==================== -->
+<div class="controls">
+  <button class="ctrl-btn" id="btnFormat"><span class="dot"></span>🕛 نظام 24 ساعة</button>
+  <button class="ctrl-btn" id="btnAnalog"><span class="dot"></span>🕰️ إخفاء التناظرية</button>
+  <button class="ctrl-btn" id="btnDigital"><span class="dot"></span>🔢 إخفاء الإلكترونية</button>
+  <button class="ctrl-btn" id="btnHijri"><span class="dot"></span>🌙 إخفاء الهجري</button>
+</div>
 
-            <div class="calendars">
-                <div class="calendar-wrapper">
-                    <div class="calendar-card gregorian">
-                        <div class="calendar-icon">📅</div>
-                        <div class="calendar-title">التقويم الميلادي</div>
-                        <div class="calendar-date" id="gregorian-date">--</div>
-                        <div class="calendar-day" id="gregorian-day">--</div>
-                    </div>
-                </div>
+<div class="display-row" id="displayRow">
 
-                <div class="calendar-wrapper">
-                    <div class="calendar-card hijri" id="hijriCard">
-                        <div class="calendar-icon">🕌</div>
-                        <div class="calendar-title">التقويم الهجري</div>
-                        <div class="calendar-date" id="hijri-date">--</div>
-                        <div class="calendar-day" id="hijri-day">--</div>
-                    </div>
-                    <button class="hijri-toggle-btn active" id="toggleHijriBtn">
-                        <span>🕌</span>
-                        <span>التقويم الهجري</span>
-                        <span class="status" id="hijriStatus">(ظاهر)</span>
-                    </button>
-                </div>
+  <!-- الساعة التناظرية -->
+  <div class="clock-wrap" id="analogClock">
+  <svg viewBox="0 0 400 400">
+    <defs>
+      <linearGradient id="travelGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#8a5cf6"/><stop offset="100%" stop-color="#3b82f6"/>
+      </linearGradient>
+    </defs>
+    <circle cx="200" cy="200" r="190" class="ring-month"/>
+    <circle cx="200" cy="200" r="170" class="ring-hijri"/>
+    <circle cx="200" cy="200" r="148" class="ring-travel-bg"/>
+    <circle cx="200" cy="200" r="148" class="ring-travel-fg" id="travelArc" stroke-dasharray="0 930"/>
+    <g id="ticks"></g>
+    <g id="hourNumbers"></g>
+    <circle cx="200" cy="30" r="5" class="marker-month" id="monthMarker"/>
+    <g id="hijriMarker">
+      <path d="M0,-6 A6,6 0 1,0 0,6 A4.5,4.5 0 1,1 0,-6 Z" fill="#f2efe6"/>
+    </g>
+    <line x1="200" y1="200" x2="200" y2="120" class="hand hand-hour" id="hourHand"/>
+    <line x1="200" y1="200" x2="200" y2="90"  class="hand hand-min"  id="minHand"/>
+    <line x1="200" y1="200" x2="200" y2="75"  class="hand hand-sec"  id="secHand"/>
+    <circle cx="200" cy="200" r="7" class="center-dot"/>
+    <circle cx="200" cy="200" r="3" fill="#0d0d10"/>
+    <g id="screenDate" class="screen-group">
+      <text x="200" y="84"  text-anchor="middle" font-size="13" class="txt-soft" id="gregDay">—</text>
+      <text x="200" y="104" text-anchor="middle" font-size="15" font-weight="700" class="txt-gold" id="gregDate">—</text>
+      <line x1="160" y1="116" x2="240" y2="116" stroke="rgba(212,175,55,.4)" stroke-width="1"/>
+      <text x="200" y="136" text-anchor="middle" font-size="16" class="txt-hijri" id="hijriDate">—</text>
+      <text x="200" y="290" text-anchor="middle" class="txt-travel" font-size="11">⏳ السفر إلى الماضي</text>
+      <text x="200" y="306" text-anchor="middle" class="txt-soft" font-size="10"><tspan id="travelDays">—</tspan> يومًا</text>
+      <text x="200" y="322" text-anchor="middle" class="txt-travel" font-size="12"><tspan id="travelYears">—</tspan></text>
+    </g>
+    <g id="screenBio" class="screen-group">
+      <text x="200" y="86"  class="name-title" font-size="22">محمد بوحميدة</text>
+      <text x="200" y="108" class="name-sub" font-size="13">باحث في النظريات على الأعداد</text>
+      <text x="200" y="126" class="name-sub" font-size="13">وفي أحداث نهاية الزمان</text>
+      <line x1="130" y1="138" x2="270" y2="138" stroke="rgba(212,175,55,.5)" stroke-width="1"/>
+      <text x="200" y="292" class="birth-line" font-size="13">مواليد 1969</text>
+      <text x="200" y="312" class="birth-line" font-size="12.5">عين الصفراء — ولاية النعامة — الجزائر</text>
+    </g>
+    <text x="200" y="360" text-anchor="middle" class="txt-gold" font-size="9" letter-spacing="3">استدارة الزمان</text>
+  </svg>
+  </div>
 
-                <div class="calendar-wrapper">
-                    <div class="calendar-card past">
-                        <div class="calendar-icon">⏳</div>
-                        <div class="calendar-title">تقويم السفر إلى الماضي</div>
-                        <div class="calendar-date" id="past-date">--</div>
-                        <div class="calendar-day" id="past-day">--</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ========== الصفحة 2: المقدمة ========== -->
-        <div class="page" id="page-intro">
-            <div class="page-header">
-                <h2>🌌 رحلة الكون عبر الزمن 🌌</h2>
-                <div class="divider"></div>
-            </div>
-
-            <div class="intro-section">
-                <p class="intro-text">
-                    الكون في رحلة عودة إلى الماضي، كل يومٍ يمرّ انطلاقا من 10 ماي 2010 يُعيد الأرض ألف عامٍ إلى الماضي.
-                </p>
-                <p class="intro-text">
-                    نحن نعيش اليوم مناخا شبيها بالذي كانت عليه الأرض قبل 6 مليون سنة، ترقبوا معي في قادم الأيام تحسن جهاز مناعة جسم الإنسان (تحفيزه و تنشيطه و تقويته) نتيجة هذا السفر إلى الماضي (استدارة الزمان).
-                </p>
-                <div class="intro-signature">
-                    ✨ صممت هذه الساعة يوم 25 نوفمبر 2026 ✨
-                </div>
-            </div>
-        </div>
-
-        <!-- ========== الصفحة 3: محول الزمن ========== -->
-        <div class="page" id="page-converter">
-            <div class="page-header">
-                <h2>🔄 محول الزمن التفاعلي</h2>
-                <div class="divider"></div>
-            </div>
-
-            <div class="converter-section">
-                <div class="converter-grid">
-                    <div class="converter-box">
-                        <div class="converter-box-title">📅 من التاريخ الميلادي إلى الماضي</div>
-                        <input type="date" id="dateInput" class="converter-input" min="2010-05-10">
-                        <div class="converter-result" id="dateResult">
-                            <span>أدخل تاريخاً لعرض النتيجة</span>
-                        </div>
-                    </div>
-
-                    <div class="converter-box">
-                        <div class="converter-box-title">⏳ من ملايين السنين إلى التاريخ</div>
-                        <input type="number" id="yearsInput" class="converter-input" placeholder="مثال: 6.043" step="0.001" min="0">
-                        <div class="converter-result" id="yearsResult">
-                            <span>أدخل عدد ملايين السنين لعرض التاريخ</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="converter-note">
-                    <div class="info-line">
-                        <strong>📌 ملاحظة:</strong> التاريخ الأساسي هو 10 ماي 2010 (نقطة الصفر).
-                    </div>
-                    <div class="info-line">
-                        <strong>🔢 المعادلة:</strong> كل يوم بعد 10 ماي 2010 يعادل <strong>0.001 مليون سنة</strong> في الماضي.
-                    </div>
-                    <div class="info-line">
-                        <strong>📜 المرجع:</strong> نظرية "استدارة الزمان" كُتبت في <strong>ديسمبر 2011</strong>.
-                    </div>
-                    <div class="info-line warning">
-                        <strong>⚠️ تنبيه:</strong> لا يمكن تحويل تواريخ تسبق 10 ماي 2010.
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ========== الصفحة 4: النظرية ========== -->
-        <div class="page" id="page-theory">
-            <div class="page-header">
-                <h2>🔬 رؤية ونظرية الباحث</h2>
-                <div class="divider"></div>
-            </div>
-
-            <div class="theory-section">
-                <p class="theory-text">
-                    إن الزمن كما نعرفه لم يعد يسير في اتجاه واحد.
-                </p>
-                <p class="theory-text">
-                    بناءً على نظرية استدارة الزمان 10 ماي 2010 للباحث محمد بوحميدة، فإن الكون قد دخل منذ يوم 10 ماي 2010 في مرحلة جديدة، مرحلة الاستدارة والعودة إلى الماضي، بعد أن كان يسير إلى الأمام.
-                </p>
-                <p class="theory-text">
-                    كل يوم ميلادي يمر، يقابله 1000 سنة من العودة إلى الماضي.
-                </p>
-                <p class="theory-text">
-                    وتقوم النظرية على فرضية مركزية بسيطة في صياغتها، عميقة في نتائجها. وهذا يعني أن الفارق الزمني بين الحاضر والماضي لا يُقاس بالأيام فقط، بل يُقاس بآلاف السنين التي نعود بها كل يوم.
-                </p>
-
-                <div class="theory-highlight">
-                    <div class="highlight-title">📅 مثال ليوم 25 نوفمبر 2026</div>
-                    <div class="highlight-content">
-                        الفارق = <span style="color: #ffd700; font-weight: bold;">6,043 أيام</span>
-                        <div class="highlight-value">6,043 × 1000 = 6,043,000 سنة في الماضي</div>
-                        وهذا معناه: في يوم 25 نوفمبر 2026 نحن موجودون عند النقطة <span style="color: #4facfe; font-weight: bold;">6.043 مليون سنة</span> في الماضي.
-                    </div>
-                </div>
-
-                <p class="theory-text">
-                    إن تقويم محمد بوحميدة هو محاولة لفهم هذا المسار الجديد للزمان، وربط التاريخ الميلادي الذي نعيشه اليوم، بالتاريخ الحقيقي الذي وصلنا إليه في الماضي السحيق.
-                </p>
-                <p class="theory-text">
-                    إنه ليس مجرد حاسبة للأيام والسنين، بل دعوة للتأمل في حقيقة الزمن، واتجاهه، ومكاننا فيه.
-                </p>
-
-                <div class="theory-signature">
-                    ⏰ ساعة الباحث محمد بوحميدة
-                    <span class="location">📍 عين الصفراء — ولاية النعامة (الجزائر)</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- ========== الصفحة 5: النتائج ========== -->
-        <div class="page" id="page-results">
-            <div class="page-header">
-                <h2>🌿 من نتائج استدارة الزمان مناخيًا وصحيًا 🌿</h2>
-                <div class="divider"></div>
-            </div>
-
-            <div class="results-section">
-                <div class="results-block">
-                    <span class="block-icon">🚂</span>
-                    <div class="block-title">تشبيه الكون بالقطار العملاق</div>
-                    <div class="block-content">
-                        يشبّه الباحث الكون بالقطار العملاق الذي أنهى رحلة ذهابه يوم 10 ماي 2010 وشرع فورًا في رحلة عودة ورجوع (سفر إلى محطات الماضي)، لكن سرعة رحلة العودة تفوق رحلة الذهاب بـ:
-                        <br>
-                        <span class="speed-value">× 360,000</span>
-                        <br>
-                        (ثلاثمائة وستين ألف مرة).
-                    </div>
-                </div>
-
-                <div class="results-block">
-                    <span class="block-icon">🏔️</span>
-                    <div class="block-title">حكمة الصعود والسقوط</div>
-                    <div class="quote">
-                        "إن كان الصعود إلى قمة جبل يستغرق أيامًا، فالسقوط لا يحتاج إلا إلى بعض الثواني من الزمن."
-                    </div>
-                </div>
-
-                <div class="results-grid">
-                    <div class="results-card">
-                        <span class="card-icon">🌡️</span>
-                        <div class="card-title">المناخ</div>
-                        <div class="card-content">
-                            المناخ الذي نعيشه اليوم شبيه بالمناخ الذي كانت عليه الأرض قبل <strong style="color: #ffd700;">6 ملايين سنة</strong>، وسببه الرئيسي هذا السفر إلى الماضي، دون أن ينكر الباحث أن للأنشطة البشرية دورًا في تغير المناخ، لكن ليس بالقدر الكبير والرئيسي.
-                        </div>
-                    </div>
-
-                    <div class="results-card">
-                        <span class="card-icon">💪</span>
-                        <div class="card-title">الصحة والمناعة</div>
-                        <div class="card-content">
-                            في المستقبل القريب سيحفّز هذا السفر إلى الماضي جهاز مناعة جسم الإنسان ويقوّيه وينشّطه ليتغلب على أمراض مستعصية كالسرطان، كما ستؤدي هذه الرحلة إلى تحسن حالة <strong style="color: #ffd700;">ذوي الاحتياجات الخاصة</strong>.
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ========== الصفحة 6: روابط الباحث ========== -->
-        <div class="page" id="page-links">
-            <div class="page-header">
-                <h2>🔗 روابط الباحث</h2>
-                <div class="divider"></div>
-            </div>
-
-            <div class="links-section">
-                <p class="links-intro">روابط خاصة بالباحث:</p>
-                <div class="links-grid">
-                    <a href="https://bhmd92.github.io/Time-Algeria-Mohamed-BOUHAMIDA/" target="_blank" class="link-card">
-                        <span class="link-icon">🌐</span>
-                        <span class="link-text">Time-Algeria-Mohamed-BOUHAMIDA</span>
-                    </a>
-                    <a href="https://bhmd92.github.io/Time-Algeria-2-Mohamed-BOUHAMIDA/" target="_blank" class="link-card">
-                        <span class="link-icon">🌐</span>
-                        <span class="link-text">Time-Algeria-2-Mohamed-BOUHAMIDA</span>
-                    </a>
-                    <a href="https://bhmd92.github.io/Time-Algeria-3-Mohamed-BOUHAMIDA/" target="_blank" class="link-card">
-                        <span class="link-icon">🌐</span>
-                        <span class="link-text">Time-Algeria-3-Mohamed-BOUHAMIDA</span>
-                    </a>
-                    <a href="https://bhmd92.github.io/Time-Algeria-4-Mohamed-BOUHAMIDA/" target="_blank" class="link-card">
-                        <span class="link-icon">🌐</span>
-                        <span class="link-text">Time-Algeria-4-Mohamed-BOUHAMIDA</span>
-                    </a>
-                    <a href="https://bhmd92.github.io/Time-Algeria-5-Mohamed-BOUHAMIDA/" target="_blank" class="link-card">
-                        <span class="link-icon">🌐</span>
-                        <span class="link-text">Time-Algeria-5-Mohamed-BOUHAMIDA</span>
-                    </a>
-                    <a href="https://bhmd92.github.io/Time-Algeria-6-Mohamed-BOUHAMIDA/" target="_blank" class="link-card">
-                        <span class="link-icon">🌐</span>
-                        <span class="link-text">Time-Algeria-6-Mohamed-BOUHAMIDA</span>
-                    </a>
-                    <a href="https://bhmd92.github.io/Time-Algeria-7-Mohamed-BOUHAMIDA/" target="_blank" class="link-card">
-                        <span class="link-icon">🌐</span>
-                        <span class="link-text">Time-Algeria-7-Mohamed-BOUHAMIDA</span>
-                    </a>
-                    <a href="https://oeis.org/search?q=Mohamed+BOUHAMIDA" target="_blank" class="link-card">
-                        <span class="link-icon">📚</span>
-                        <span class="link-text">OEIS Search: Mohamed BOUHAMIDA</span>
-                    </a>
-                    <a href="https://oeis.org/A045991/a045991.pdf" target="_blank" class="link-card">
-                        <span class="link-icon">📄</span>
-                        <span class="link-text">OEIS A045991 PDF Document</span>
-                    </a>
-                    <a href="https://bhmd92.github.io/Pythagorian-calculator-24-cases-Mohamed-BOUHAMIDA/" target="_blank" class="link-card">
-                        <span class="link-icon">📐</span>
-                        <span class="link-text">Pythagorian Calculator 24 Cases</span>
-                    </a>
-                    <a href="https://bhmd92.github.io/Diophantine-Equations-Calculator-3-Families-Mohamed-BOUHAMIDA/" target="_blank" class="link-card">
-                        <span class="link-icon">🧮</span>
-                        <span class="link-text">Diophantine Equations Calculator 3 Families</span>
-                    </a>
-                    <a href="https://bhmd92.github.io/Diophantine-Equations-24Cases-English-Mohamed-BOUHAMIDA/" target="_blank" class="link-card">
-                        <span class="link-icon">🇬🇧</span>
-                        <span class="link-text">Diophantine Equations 24 Cases (English)</span>
-                    </a>
-                    <a href="https://bhmd92.github.io/Diophantine-Equations-24Cases-Arabic-Mohamed-BOUHAMIDA/" target="_blank" class="link-card">
-                        <span class="link-icon">🌐</span>
-                        <span class="link-text">Diophantine Equations 24 Cases (Arabic)</span>
-                    </a>
-                    <a href="https://www.linkedin.com/in/mohamed-bouhamida-828935123/" target="_blank" class="link-card">
-                        <span class="link-icon">💼</span>
-                        <span class="link-text">LinkedIn Profile</span>
-                    </a>
-                    <a href="https://www.youtube.com/@mohamedbouhamidanumbertheo2772" target="_blank" class="link-card">
-                        <span class="link-icon">🎬</span>
-                        <span class="link-text">YouTube Channel</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- ========== الصفحة 7: الباحث ========== -->
-        <div class="page" id="page-researcher">
-            <div class="page-header">
-                <h2>🎓 الباحث 🎓</h2>
-                <div class="divider"></div>
-            </div>
-
-            <div class="researcher-section">
-                <div class="researcher-profile">
-                    <div class="researcher-subtitle">واضع النظرية</div>
-                    
-                    <div class="researcher-avatar">👨‍🔬</div>
-
-                    <div class="researcher-name-ar">الباحث محمد بوحميدة</div>
-                    <div class="researcher-name-en">Mohamed Bouhamida</div>
-
-                    <div class="researcher-info-card">
-                        <div class="info-title">📜 نظرية استدارة الزمان 10 ماي 2010</div>
-                        <div class="info-text">
-                            كُتبت في <strong style="color: #ffd700;">ديسمبر 2011</strong> من طرف الباحث في النظريات على الأعداد وفي أحداث نهاية الزمان.
-                        </div>
-                    </div>
-
-                    <div class="researcher-details">
-                        <div class="researcher-detail-item">
-                            <span class="detail-icon">🎂</span>
-                            <div class="detail-label">سنة الميلاد</div>
-                            <div class="detail-value">1969</div>
-                        </div>
-
-                        <div class="researcher-detail-item">
-                            <span class="detail-icon">🔬</span>
-                            <div class="detail-label">التخصص</div>
-                            <div class="detail-value">النظريات على الأعداد<br>وأحداث نهاية الزمان</div>
-                        </div>
-
-                        <div class="researcher-detail-item">
-                            <span class="detail-icon">📍</span>
-                            <div class="detail-label">الموقع</div>
-                            <div class="detail-value">عين الصفراء<br>ولاية النعامة<br>الجزائر</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ===== أزرار التنقل السفلية ===== -->
-        <div class="page-navigation">
-            <button class="nav-arrow-btn" id="prevBtn">
-                <span>→</span>
-                <span>السابق</span>
-            </button>
-            <div class="page-indicator">
-                الصفحة <strong id="currentPageNum">1</strong> من <strong>7</strong>
-            </div>
-            <button class="nav-arrow-btn" id="nextBtn">
-                <span>التالي</span>
-                <span>←</span>
-            </button>
-        </div>
-
-        <!-- التذييل -->
-        <div class="footer">
-            <p>تصميم أنيق وعصري | تحديث مباشر للوقت</p>
-        </div>
+  <!-- الساعة الإلكترونية -->
+  <div class="digital" id="digitalClock">
+    <div class="dig-time">
+      <span id="digH">00</span>:<span id="digM">00</span><span class="sec">:<span id="digS">00</span></span>
+      <span class="ampm" id="digAmPm"></span>
     </div>
 
-    <script>
-        // ===== نظام التنقل بين الصفحات =====
-        const pages = ['home', 'intro', 'converter', 'theory', 'results', 'links', 'researcher'];
-        let currentPageIndex = 0;
+    <div class="dig-live">
+      <div class="lbl">⏳ سنوات الماضي (لحظي)</div>
+      <div class="val" id="digLiveMillions">0.00000000</div>
+      <div class="sub">مليون سنة في الماضي</div>
+    </div>
 
-        function showPage(pageId) {
-            document.querySelectorAll('.page').forEach(page => {
-                page.classList.remove('active');
-            });
+    <div class="dig-divider"></div>
 
-            const targetPage = document.getElementById(`page-${pageId}`);
-            if (targetPage) {
-                targetPage.classList.add('active');
-            }
+    <div class="dig-row gold">
+      <span class="lbl">📅 التاريخ الميلادي</span>
+      <span class="val" id="digGreg">—</span>
+    </div>
+    <div class="dig-row hijri" id="digHijriRow">
+      <span class="lbl">🌙 التاريخ الهجري</span>
+      <span class="val" id="digHijri">—</span>
+    </div>
+    <div class="dig-travel">
+      <div class="lbl">⏳ السفر إلى الماضي</div>
+      <div class="val" id="digTravel">—</div>
+      <div class="sub" id="digDays">— يومًا</div>
+    </div>
+  </div>
 
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                btn.classList.remove('active');
-                if (btn.dataset.page === pageId) {
-                    btn.classList.add('active');
-                }
-            });
+  <!-- المحوّل -->
+  <div class="converter">
+    <h2>محوّل الزمان</h2>
+    <div class="conv-formula">يوم واحد يعادل 0.001 مليون سنة في الماضي</div>
+    <div class="sub">تحويل بين التاريخ الميلادي وملايين السنين<br>وفق فرضية استدارة الزمان</div>
+    <div class="conv-block">
+      <label>📅 التاريخ الميلادي → الملايين</label>
+      <div class="conv-row"><input type="date" id="inpDate" value="2026-11-24" min="2010-05-10"></div>
+      <div class="conv-result" id="resDate">—</div>
+    </div>
+    <div class="conv-divider"></div>
+    <div class="conv-block">
+      <label>⏳ ملايين السنين → التاريخ الميلادي</label>
+      <div class="conv-row">
+        <input type="text" id="inpMillions" placeholder="مثلاً 6.042"
+               inputmode="decimal" autocomplete="off" value="6.042"
+               dir="ltr" style="text-align:left;">
+      </div>
+      <div class="conv-result" id="resMillions">—</div>
+    </div>
+    <div class="conv-note">نقطة البداية: 10 مايو 2010<br>كل يوم يمر = 1000 سنة إلى الماضي</div>
+  </div>
 
-            currentPageIndex = pages.indexOf(pageId);
-            updateNavigationButtons();
-            updatePageIndicator();
+</div>
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+<!-- ==================== عدّاد الزوار (مرئي للجميع) ==================== -->
+<div class="visitor-banner">
+  <div class="visitor-label">👁️ عدد الزوار منذ إنشاء الساعة</div>
+  <div class="visitor-count" id="visitorCount">—</div>
+  <div class="visitor-sub">منذ 24 نوفمبر 2026</div>
+</div>
 
-            if (pageId === 'converter') {
-                initConverterWithToday();
-            }
+<!-- ==================== رؤية ونظرية الباحث ==================== -->
+<div class="vision-banner">
+  <h3 class="vision-title">رؤية ونظرية الباحث</h3>
+  <p class="vision-text">
+    يرى الباحث محمد بوحميدة أن سفر الأرض إلى محطات من ماضيها هو السبب الرئيسي والكبير
+    لتغير المناخ الدولي (مع عدم إنكار أن للأنشطة البشرية دور في تغير المناخ لكنه ليس بالشيء
+    الكبير جدا) أي أننا نشهد اليوم مناخا شبيها بالمناخ الذي كانت عليه الأرض قبل ملايين السنين،
+    ويضيف الباحث أن هذا السفر إلى الماضي سيحفز وينشط ويقوي جهاز مناعة جسم الإنسان في قادم
+    الأيام لجعله يتغلب على أمراض مستعصية والتي منها السرطان وأيضا ستتحسن حالة ذوي الاحتياجات
+    الخاصة نتيجة هذه الاستدارة للزمان.
+  </p>
+  <p class="vision-credit">ساعة الباحث محمد بوحميدة — عين الصفراء — ولاية النعامة (الجزائر)</p>
+</div>
 
-            history.replaceState(null, null, `#${pageId}`);
-        }
+<script>
+/* ================== إعدادات ================== */
+const HIJRI_OFFSET = -1;
+const MANUAL_HIJRI = null;
+const START_TRAVEL = new Date(2010, 4, 10);
+const CIRC = 2 * Math.PI * 148;
+const MS_DAY = 86400000;
+const state = { format24: true, analogOn: true, digitalOn: true, hijriOn: true };
 
-        function initConverterWithToday() {
-            const today = new Date();
-            const year = today.getFullYear();
-            const month = String(today.getMonth() + 1).padStart(2, '0');
-            const day = String(today.getDate()).padStart(2, '0');
-            const todayStr = `${year}-${month}-${day}`;
-            
-            const dateInput = document.getElementById('dateInput');
-            dateInput.value = todayStr;
-            
-            convertDateToPast();
-        }
+/* ---------- علامات الدقائق ---------- */
+(function(){
+  const g = document.getElementById('ticks');
+  for(let i=0;i<60;i++){
+    const a = (i/60)*2*Math.PI - Math.PI/2, major = i%5===0;
+    const r1 = major?178:182, r2 = 188;
+    const l = document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('x1',200+r1*Math.cos(a)); l.setAttribute('y1',200+r1*Math.sin(a));
+    l.setAttribute('x2',200+r2*Math.cos(a)); l.setAttribute('y2',200+r2*Math.sin(a));
+    l.setAttribute('class', major?'tick tick-major':'tick');
+    g.appendChild(l);
+  }
+})();
 
-        function updateNavigationButtons() {
-            const prevBtn = document.getElementById('prevBtn');
-            const nextBtn = document.getElementById('nextBtn');
+/* ---------- أرقام الساعات ---------- */
+(function(){
+  const g = document.getElementById('hourNumbers'), R = 162;
+  for(let h=1;h<=12;h++){
+    const a = (h/12)*2*Math.PI - Math.PI/2;
+    const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',(200+R*Math.cos(a)).toFixed(2));
+    t.setAttribute('y',(200+R*Math.sin(a)).toFixed(2));
+    t.setAttribute('class','hour-num');
+    t.textContent = h;
+    g.appendChild(t);
+  }
+})();
 
-            prevBtn.disabled = currentPageIndex === 0;
-            nextBtn.disabled = currentPageIndex === pages.length - 1;
-        }
+/* ---------- التقويم الهجري ---------- */
+function toHijriAlgeria(date){
+  const adj = new Date(date.getTime() + HIJRI_OFFSET * MS_DAY);
+  const gy = adj.getFullYear(), gm = adj.getMonth()+1, gd = adj.getDate();
+  let jd;
+  if((gy>1582)||(gy===1582&&gm>10)||(gy===1582&&gm===10&&gd>14)){
+    jd = Math.floor((1461*(gy+4800+Math.floor((gm-14)/12)))/4)
+       + Math.floor((367*(gm-2-12*Math.floor((gm-14)/12)))/12)
+       - Math.floor((3*Math.floor((gy+4900+Math.floor((gm-14)/12))/100))/4)
+       + gd - 32075;
+  } else {
+    jd = 367*gy - Math.floor((7*(gy+5001+Math.floor((gm-9)/7)))/4)
+       + Math.floor((275*gm)/9) + gd + 1729777;
+  }
+  let l = jd - 1948440 + 10632;
+  const n = Math.floor((l-1)/10631);
+  l = l - 10631*n + 354;
+  const j = (Math.floor((10985-l)/5316))*(Math.floor((50*l)/17719))
+               + (Math.floor(l/5670))*(Math.floor((43*l)/15238));
+  l = l - (Math.floor((30-j)/15))*(Math.floor((17719*j)/50))
+        - (Math.floor(j/16))*(Math.floor((15238*j)/43)) + 29;
+  const m = Math.floor((24*l)/709);
+  const d = l - Math.floor((709*m)/24);
+  const y = 30*n + j - 30;
+  const months = ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة',
+                  'رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+  return { day:d, monthIdx:m-1, month:months[m-1]||m, year:y };
+}
 
-        function updatePageIndicator() {
-            document.getElementById('currentPageNum').textContent = currentPageIndex + 1;
-        }
+function formatMillionYears(days){ return ((days * 1000) / 1_000_000).toFixed(3); }
+function pad2(n){ return String(n).padStart(2,'0'); }
 
-        document.querySelectorAll('.nav-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                showPage(btn.dataset.page);
-            });
-        });
+/* ---------- تحديث الساعة ---------- */
+const gregDays = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const gregMonths = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
-        document.getElementById('prevBtn').addEventListener('click', () => {
-            if (currentPageIndex > 0) {
-                showPage(pages[currentPageIndex - 1]);
-            }
-        });
+function updateClock(){
+  const now = new Date();
+  const s = now.getSeconds(), mi = now.getMinutes(), h24 = now.getHours(), h = h24%12;
 
-        document.getElementById('nextBtn').addEventListener('click', () => {
-            if (currentPageIndex < pages.length - 1) {
-                showPage(pages[currentPageIndex + 1]);
-            }
-        });
+  document.getElementById('secHand').style.transform  = `rotate(${s*6}deg)`;
+  document.getElementById('minHand').style.transform  = `rotate(${mi*6+s*0.1}deg)`;
+  document.getElementById('hourHand').style.transform = `rotate(${h*30+mi*0.5}deg)`;
 
-        window.addEventListener('load', () => {
-            showPage('home');
-        });
+  document.getElementById('gregDay').textContent  = gregDays[now.getDay()];
+  document.getElementById('gregDate').textContent =
+    `${now.getDate()} ${gregMonths[now.getMonth()]} ${now.getFullYear()}`;
 
-        const BASE_DATE = new Date(2010, 4, 10);
+  const monthAngle = ((now.getMonth()+now.getDate()/31)/12)*2*Math.PI - Math.PI/2;
+  const mm = document.getElementById('monthMarker');
+  mm.setAttribute('cx', 200 + 190*Math.cos(monthAngle));
+  mm.setAttribute('cy', 200 + 190*Math.sin(monthAngle));
 
-        function updateClock() {
-            const now = new Date();
-            const hours = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            const seconds = String(now.getSeconds()).padStart(2, '0');
-            
-            document.getElementById('time').textContent = `${hours}:${minutes}:${seconds}`;
-            
-            const period = now.getHours() < 12 ? 'صباحاً ☀️' : 'مساءً 🌙';
-            document.getElementById('period').textContent = period;
-        }
+  const hj = toHijriAlgeria(now);
+  const hijriText = MANUAL_HIJRI || `${hj.day} ${hj.month} ${hj.year} هـ`;
+  document.getElementById('hijriDate').textContent = hijriText;
 
-        function updateLiveCounter() {
-            const now = new Date();
-            const diffMs = now - BASE_DATE;
-            const diffDays = diffMs / (1000 * 60 * 60 * 24);
-            const millionsInPast = diffDays * 0.001;
-            document.getElementById('liveCounter').textContent = millionsInPast.toFixed(8);
-        }
+  const hAngle = ((hj.monthIdx + hj.day/30)/12)*2*Math.PI - Math.PI/2;
+  document.getElementById('hijriMarker').setAttribute('transform',
+    `translate(${200 + 170*Math.cos(hAngle)},${200 + 170*Math.sin(hAngle)})`);
 
-        function updateGregorianCalendar() {
-            const now = new Date();
-            const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-            const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 
-                          'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-            
-            const dayName = days[now.getDay()];
-            const day = now.getDate();
-            const month = months[now.getMonth()];
-            const year = now.getFullYear();
-            
-            document.getElementById('gregorian-date').textContent = `${day} ${month} ${year}`;
-            document.getElementById('gregorian-day').textContent = dayName;
-        }
+  const days = Math.floor((now - START_TRAVEL)/MS_DAY);
+  document.getElementById('travelDays').textContent  = days.toLocaleString('en-US');
+  document.getElementById('travelYears').textContent = `${formatMillionYears(days)} مليون سنة في الماضي`;
 
-        function updateHijriCalendar() {
-            const now = new Date();
-            const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-            const dayName = days[now.getDay()];
-            
-            const hijri = gregorianToHijri(now.getFullYear(), now.getMonth() + 1, now.getDate());
-            
-            const hijriMonths = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الثاني', 
-                               'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان',
-                               'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
-            
-            document.getElementById('hijri-date').textContent = 
-                `${hijri.day} ${hijriMonths[hijri.month - 1]} ${hijri.year} هـ`;
-            document.getElementById('hijri-day').textContent = dayName;
-        }
+  const progress = (days % 1000) / 1000;
+  document.getElementById('travelArc').setAttribute('stroke-dasharray',
+    `${(progress*CIRC).toFixed(2)} ${CIRC.toFixed(2)}`);
 
-        function gregorianToHijri(gYear, gMonth, gDay) {
-            let jd = Math.floor((1461 * (gYear + 4800 + Math.floor((gMonth - 14) / 12))) / 4) +
-                     Math.floor((367 * (gMonth - 2 - 12 * Math.floor((gMonth - 14) / 12))) / 12) -
-                     Math.floor((3 * Math.floor((gYear + 4900 + Math.floor((gMonth - 14) / 12)) / 100)) / 4) +
-                     gDay - 32075;
-            
-            let l = jd - 1948440 + 10632;
-            let n = Math.floor((l - 1) / 10631);
-            l = l - 10631 * n + 354;
-            
-            let j = Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) +
-                    Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
-            l = l - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) -
-                Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
-            
-            let hMonth = Math.floor((24 * l) / 709);
-            let hDay = l - Math.floor((709 * hMonth) / 24);
-            let hYear = 30 * n + j - 30;
-            
-            return { year: hYear, month: hMonth, day: hDay };
-        }
+  let displayH, ampm = '';
+  if(state.format24){
+    displayH = pad2(h24);
+  } else {
+    displayH = pad2(h24 === 0 ? 12 : (h24 > 12 ? h24 - 12 : h24));
+    ampm = h24 < 12 ? 'ص' : 'م';
+  }
+  document.getElementById('digH').textContent = displayH;
+  document.getElementById('digM').textContent = pad2(mi);
+  document.getElementById('digS').textContent = pad2(s);
+  document.getElementById('digAmPm').textContent = ampm;
 
-        function updatePastCalendar() {
-            const now = new Date();
-            const diffTime = Math.abs(now - BASE_DATE);
-            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-            
-            const yearsInPast = diffDays * 1000;
-            const millionsInPast = (yearsInPast / 1000000).toFixed(3);
-            
-            const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-            const dayName = days[now.getDay()];
-            
-            document.getElementById('past-date').textContent = 
-                `${millionsInPast} مليون سنة في الماضي`;
-            document.getElementById('past-day').textContent = dayName;
-        }
+  document.getElementById('digGreg').textContent =
+    `${gregDays[now.getDay()]} ${now.getDate()} ${gregMonths[now.getMonth()]} ${now.getFullYear()}`;
+  document.getElementById('digHijri').textContent = hijriText;
+  document.getElementById('digTravel').textContent = `${formatMillionYears(days)} مليون سنة`;
+  document.getElementById('digDays').textContent   = `${days.toLocaleString('en-US')} يومًا في الماضي`;
+}
 
-        function convertDateToPast() {
-            const dateInput = document.getElementById('dateInput');
-            const resultDiv = document.getElementById('dateResult');
-            
-            if (!dateInput.value) {
-                resultDiv.innerHTML = '<span>أدخل تاريخاً لعرض النتيجة</span>';
-                resultDiv.classList.remove('active', 'error');
-                return;
-            }
+updateClock();
+setInterval(updateClock, 1000);
 
-            const selectedDate = new Date(dateInput.value);
-            
-            if (selectedDate < BASE_DATE) {
-                resultDiv.innerHTML = '<span>⚠️ لا يمكن تحويل تواريخ تسبق 10 ماي 2010</span>';
-                resultDiv.classList.add('error');
-                resultDiv.classList.remove('active');
-                return;
-            }
+/* ---------- العدّاد اللحظي (8 خانات عشرية) ---------- */
+function updateLiveCounter(){
+  const now = new Date();
+  const msSinceStart = now - START_TRAVEL;
+  const days = msSinceStart / MS_DAY;
+  const millions = days / 1000;
+  document.getElementById('digLiveMillions').textContent = millions.toFixed(8);
+}
+updateLiveCounter();
+setInterval(updateLiveCounter, 100);
 
-            const diffTime = Math.abs(selectedDate - BASE_DATE);
-            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-            
-            const yearsInPast = diffDays * 1000;
-            const millionsInPast = (yearsInPast / 1000000).toFixed(3);
-            
-            resultDiv.innerHTML = `<span class="value">${millionsInPast} مليون سنة في الماضي</span>`;
-            resultDiv.classList.add('active');
-            resultDiv.classList.remove('error');
-        }
+/* ================== المحوّل ================== */
 
-        function convertPastToDate() {
-            const yearsInput = document.getElementById('yearsInput');
-            const resultDiv = document.getElementById('yearsResult');
-            
-            if (!yearsInput.value || yearsInput.value < 0) {
-                resultDiv.innerHTML = '<span>أدخل عدد ملايين السنين لعرض التاريخ</span>';
-                resultDiv.classList.remove('active', 'error');
-                return;
-            }
+/* ✅ الاتجاه 1: تاريخ → ملايين */
+function convertDateToYears(){
+  const val = document.getElementById('inpDate').value;
+  const res = document.getElementById('resDate');
+  if(!val){ res.innerHTML = '⚠️ الرجاء اختيار تاريخ'; return; }
 
-            const millionsInPast = parseFloat(yearsInput.value);
-            const daysToAdd = millionsInPast * 1000;
-            
-            const targetDate = new Date(BASE_DATE);
-            targetDate.setDate(targetDate.getDate() + Math.floor(daysToAdd));
-            
-            const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-            const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 
-                          'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-            
-            const dayName = days[targetDate.getDay()];
-            const day = targetDate.getDate();
-            const month = months[targetDate.getMonth()];
-            const year = targetDate.getFullYear();
-            
-            resultDiv.innerHTML = `<span class="value">${dayName}، ${day} ${month} ${year}</span>`;
-            resultDiv.classList.add('active');
-            resultDiv.classList.remove('error');
-        }
+  const d = new Date(val + 'T00:00:00');
 
-        document.getElementById('toggleHijriBtn').addEventListener('click', function() {
-            const hijriCard = document.getElementById('hijriCard');
-            const statusText = document.getElementById('hijriStatus');
-            
-            hijriCard.classList.toggle('hidden');
-            this.classList.toggle('active');
-            
-            if (hijriCard.classList.contains('hidden')) {
-                statusText.textContent = '(مخفي)';
-            } else {
-                statusText.textContent = '(ظاهر)';
-            }
-        });
+  if(d < START_TRAVEL){
+    res.innerHTML = `<span class="error-msg">⛔ التاريخ قبل نقطة البداية (10 مايو 2010)<br>
+      <span style="font-size:11px;opacity:.85">الرجاء اختيار تاريخ لاحق</span></span>`;
+    return;
+  }
 
-        document.getElementById('dateInput').addEventListener('input', convertDateToPast);
-        document.getElementById('yearsInput').addEventListener('input', convertPastToDate);
+  const days = Math.floor((d - START_TRAVEL) / MS_DAY);
+  const millions = formatMillionYears(days);
+  const dateText = `${d.getDate()} ${gregMonths[d.getMonth()]} ${d.getFullYear()}`;
 
-        setInterval(updateLiveCounter, 50);
-        setInterval(() => {
-            updateClock();
-            updateGregorianCalendar();
-            updateHijriCalendar();
-            updatePastCalendar();
-        }, 1000);
-        
-        updateClock();
-        updateGregorianCalendar();
-        updateHijriCalendar();
-        updatePastCalendar();
-        updateLiveCounter();
-    </script>
+  res.innerHTML = `<span class="big">${dateText} يوافق ${millions} مليون سنة في الماضي</span>`;
+}
+
+/* ✅ الاتجاه 2: ملايين → تاريخ */
+function convertMillionsToDate(){
+  const raw = document.getElementById('inpMillions').value.trim();
+  const res = document.getElementById('resMillions');
+
+  const normalized = raw.replace(/[،,]/g, '.')
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/\s/g, '');
+
+  const millions = parseFloat(normalized);
+  if(isNaN(millions)){
+    res.innerHTML = `<span class="error-msg">⚠️ الرجاء إدخال رقم صحيح (مثل 6.042)</span>`;
+    return;
+  }
+
+  if(millions < 0){
+    res.innerHTML = `<span class="error-msg">⛔ القيمة سالبة — يجب أن تكون صفرًا أو أكبر<br>
+      <span style="font-size:11px;opacity:.85">لأن التحويل يبدأ من 10 مايو 2010</span></span>`;
+    return;
+  }
+
+  const years = millions * 1_000_000;
+  const days  = Math.round(years / 1000);
+  const target = new Date(START_TRAVEL.getTime() + days * MS_DAY);
+
+  if(isNaN(target.getTime())){
+    res.innerHTML = `<span class="error-msg">⚠️ الرقم كبير جدًا أو غير صالح</span>`;
+    return;
+  }
+
+  const dateText = `${target.getDate()} ${gregMonths[target.getMonth()]} ${target.getFullYear()}`;
+
+  res.innerHTML =
+    `<span class="big">${millions.toFixed(3)} مليون سنة في الماضي توافق ${dateText}</span>` +
+    `<span style="font-size:11.5px;color:rgba(242,239,230,.75);margin-top:4px">` +
+    `📅 أي ما يعادل ${days.toLocaleString('en-US')} يومًا بعد نقطة البداية</span>`;
+}
+
+document.getElementById('inpDate').addEventListener('change', convertDateToYears);
+document.getElementById('inpMillions').addEventListener('input', convertMillionsToDate);
+
+convertDateToYears();
+convertMillionsToDate();
+
+/* ================== الأزرار ================== */
+
+const btnFormat = document.getElementById('btnFormat');
+btnFormat.addEventListener('click', () => {
+  state.format24 = !state.format24;
+  btnFormat.innerHTML = `<span class="dot"></span>🕛 نظام ${state.format24 ? '24' : '12'} ساعة`;
+  updateClock();
+});
+
+const btnAnalog = document.getElementById('btnAnalog');
+const analogClock = document.getElementById('analogClock');
+btnAnalog.addEventListener('click', () => {
+  state.analogOn = !state.analogOn;
+  analogClock.classList.toggle('hidden', !state.analogOn);
+  btnAnalog.innerHTML = `<span class="dot"></span>🕰️ ${state.analogOn ? 'إخفاء' : 'إظهار'} التناظرية`;
+  btnAnalog.classList.toggle('off', !state.analogOn);
+});
+
+const btnDigital = document.getElementById('btnDigital');
+const digitalClock = document.getElementById('digitalClock');
+btnDigital.addEventListener('click', () => {
+  state.digitalOn = !state.digitalOn;
+  digitalClock.classList.toggle('hidden', !state.digitalOn);
+  btnDigital.innerHTML = `<span class="dot"></span>🔢 ${state.digitalOn ? 'إخفاء' : 'إظهار'} الإلكترونية`;
+  btnDigital.classList.toggle('off', !state.digitalOn);
+});
+
+const btnHijri = document.getElementById('btnHijri');
+btnHijri.addEventListener('click', () => {
+  state.hijriOn = !state.hijriOn;
+  document.body.classList.toggle('hijri-hidden', !state.hijriOn);
+  btnHijri.innerHTML = `<span class="dot"></span>🌙 ${state.hijriOn ? 'إخفاء' : 'إظهار'} الهجري`;
+  btnHijri.classList.toggle('off', !state.hijriOn);
+});
+
+/* ================== عدّاد الزوار (مرئي للجميع) ================== */
+
+/*
+  يستخدم Abacus: https://abacus.jasoncameron.dev
+  - /hit : يزيد العداد بمقدار 1 (مرة واحدة لكل جلسة).
+  - /get : يقرأ العداد دون تغييره.
+  - لا يحتاج تسجيلًا أو مفاتيح API.
+  - ملاحظة: الخدمة تفرض حدًا ~30 طلبًا/10 ثوانٍ لكل IP.
+*/
+
+const ABACUS_NAMESPACE = 'bohamida-clock-2026';
+const ABACUS_COUNTER   = 'visits';
+
+async function initVisitorCounter() {
+  const countEl = document.getElementById('visitorCount');
+
+  try {
+    /* 1) زيادة العداد مرة واحدة فقط لكل جلسة */
+    if (!sessionStorage.getItem('visit_counted')) {
+      await fetch(`https://abacus.jasoncameron.dev/hit/${ABACUS_NAMESPACE}/${ABACUS_COUNTER}`);
+      sessionStorage.setItem('visit_counted', '1');
+    }
+
+    /* 2) قراءة العدد الحالي (يراه الجميع) */
+    const res = await fetch(`https://abacus.jasoncameron.dev/get/${ABACUS_NAMESPACE}/${ABACUS_COUNTER}`);
+
+    if (!res.ok) throw new Error('فشل الاتصال بالخادم');
+
+    const data = await res.json();
+    const count = data.value ?? 0;
+    countEl.textContent = Number(count).toLocaleString('en-US');
+
+  } catch (err) {
+    console.error('Visitor counter error:', err);
+    countEl.textContent = '—';
+  }
+}
+
+initVisitorCounter();
+</script>
 </body>
-</html>
+</html>    
